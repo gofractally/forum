@@ -1,0 +1,12 @@
+{
+  "account": "forum",
+  "site": {
+    "single-page": true,
+    "content-policy": "default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: branding.{{root}};font-src 'self';connect-src 'self' profiles.{{root}} tokens.{{root}};frame-src supervisor.{{root}};frame-ancestors 'self' home.{{root}};base-uri 'none';form-action 'self';object-src 'none';"
+  },
+  "dependencies": {
+    "profiles": {
+      "reason": "Show community members\u2019 chosen names and pictures."
+    }
+  }
+}
