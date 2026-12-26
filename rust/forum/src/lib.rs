@@ -364,11 +364,11 @@ pub mod service {
 use forum_client_api as api;
 #[cfg(test)]
 #[allow(dead_code)]
-#[path = "../../client-plugin/src/answers.rs"]
+#[path = "../../forum-client-plugin/src/answers.rs"]
 mod answers;
 #[cfg(test)]
 #[allow(dead_code)]
-#[path = "../../client-plugin/src/body.rs"]
+#[path = "../../forum-client-plugin/src/body.rs"]
 mod body;
 
 #[cfg(test)]
