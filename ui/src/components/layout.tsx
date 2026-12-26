@@ -15,6 +15,7 @@ import { useForum, useVersion } from "../hooks/use-forum";
 import { ago } from "../lib/format";
 import { ownChrome, ownHeader } from "../lib/own-chrome";
 import { type Membership, NOTICE, STANDING } from "../plugin";
+import { accountMenuAvailable } from "../forum-session";
 import { ownsTab } from "@psibase/common-lib";
 import { AccountMenu } from "../../shared/components/account-menu";
 import { useConnectAccount } from "../../shared/hooks/use-connect-account";
@@ -141,6 +142,7 @@ const Who = () => {
     const { user } = useForum();
     const { mutate: signIn } = useConnectAccount();
     if (user === undefined) return null;
+    if (!accountMenuAvailable) return user ? <Avatar account={user} size={32} card={false} /> : <span className="text-muted-foreground">Not signed in</span>;
     // (Inside the dock neither is shown: the account and its rounds are the dock's. lib/own-chrome.ts.)
     const shows = ownChrome(user, ownsTab());
     if (shows === "none") return null;

@@ -8,7 +8,7 @@ import { RouterProvider } from "../vendor/react-router-dom.mjs";
 import { account, ownsTab } from "@psibase/common-lib";
 
 import { ForumProvider } from "./hooks/use-forum";
-import { loadPlugin } from "./plugin";
+import { loadPlugin } from "./forum-session";
 import { ThemeProvider } from "../shared/components/theme-provider";
 import { queryClient } from "../shared/lib/query-client";
 import { Toaster } from "../shared/shadcn/ui/sonner";

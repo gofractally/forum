@@ -10,6 +10,15 @@ node tools/check.mjs "$PSIDE_SDK" /path/to/build
 
 Omit the output path to run just the type check. The checker loads the same project files as PsiDE. Documentation checks require `schema/forum.json` and `schema/forum-rpc.json` from the build.
 
+## Preview without a chain
+
+From the platform workspace run `yarn workspace @psibase/forum-ui dev` and open
+the local address with `?fixture=1`. The preview uses Alice by default. Set
+`?fixture=1&as=bob` to preview another user or `?fixture=1&as=` for a guest.
+The tab keeps this choice while navigating. Use `?fixture=0` to return to
+Supervisor. Only the development server substitutes `tests/preview.ts`.
+The fixture has sample data and cannot exercise authorization.
+
 ## Updating dependencies
 
 Normal builds use the committed UI, modules, declarations and CSS. To refresh them after changing Tailwind classes or package versions, use a maintenance checkout with Node and npm.
