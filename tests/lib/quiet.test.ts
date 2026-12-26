@@ -50,6 +50,10 @@ describe("Forum's fields that take somebody's name", () => {
             for (const input of inputs(read(path))) for (const said of input.matchAll(/(?:placeholder|aria-label|name|id)="([^"]*)"/g)) expect(said[1], `${path}: ${said[0]}`).not.toMatch(WORDS_A_MANAGER_READS);
     });
 
+    it("keeps fields at 16px on narrow and coarse-pointer displays", () => {
+        expect(css).toMatch(/@media \(max-width: 767px\),\s*\(pointer: coarse\)\s*\{\s*input,\s*textarea,\s*select\s*\{\s*font-size: 16px;/);
+    });
+
     it("have Safari's own buttons hidden in them", () => {
         expect(read("../forum.css")).toMatch(/input\[data-form-type="other"\]::-webkit-credentials-auto-fill-button,\s*input\[data-form-type="other"\]::-webkit-contacts-auto-fill-button \{[^}]*display: none !important/);
     });

@@ -1,6 +1,6 @@
 # UI checks
 
-The Tests view runs all 60 browser cases from this repository. These cover the UI logic and rendering with a local host substitute. Run integration tests separately for transactions and authenticated access.
+The Tests view runs all 61 browser cases from this repository. These cover the UI logic and rendering with a local host substitute. Run integration tests separately for transactions and authenticated access.
 
 PsiDE supplies strict TypeScript and its platform declarations. With the SDK path in `PSIDE_SDK`, use this from the project root to check the UI and validate the API annotations against a completed build.
 
@@ -34,3 +34,29 @@ export BROKER="$PSIDE_SDK/sdk/supervisor.wasm"
 export PLUGIN="$FORUM_BUILD/client/client-plugin.wasm"
 node --require "$PSIBASE/.pnp.cjs" tools/device/run.mts
 ```
+
+### Platform integration tests
+
+The platform workspace uses these same sources. Its Vitest adapter runs the
+browser-independent cases under Node. Run the terminal view tests from the
+platform root after fetching Forum and preparing the Rust workspace.
+
+```sh
+cargo test --manifest-path packages/user/Cargo.toml -p forum-cli-view --test screen
+```
+
+The live quote test needs a disposable HTTPS development chain with Forum, Home,
+Vault and invitations enabled. It creates two accounts and posts test content.
+Set `PSIBASE_SOURCE` to the platform checkout for its first-contact and passkey
+helpers, `PSIBASE_HOST` to the chain host and `PSIBASE_CA` to the local CA
+directory. Use the directory containing `node_modules/playwright-core` for
+`PLAYWRIGHT_CORE`. From the Forum checkout run the following with the chain's
+HTTPS port.
+
+```sh
+WALK_BROWSER=webkit node e2e/quote.mjs "$PORT"
+WALK_BROWSER=chromium node e2e/quote.mjs "$PORT"
+```
+
+Both runs exercise desktop and phone-sized windows. The WebKit fixture uses
+software passkeys. The device race test above needs only its local fixtures.
