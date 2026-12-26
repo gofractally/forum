@@ -22,3 +22,15 @@ node prepare.mjs --check
 ```
 
 Review changes to the lockfile, licenses and generated files before committing. Keep node_modules outside published project archives.
+
+### Optional concurrent device test
+
+The two real Forum plugin instances share a disposable IndexedDB through the Supervisor sources under test. The network and notification sequence are fixtures. The test holds one device write until the other commits, in both possible orders. Run with Node 22.18+, WebKit and Chromium after building the Forum package. Install the dependencies of the Supervisor checkout first. Use the same broker as the client kit.
+
+```sh
+export SUPERVISOR_UI="$PSIBASE/packages/user/Supervisor/ui"
+export PLAYWRIGHT_CORE=/directory/containing/node_modules
+export BROKER="$PSIDE_SDK/sdk/supervisor.wasm"
+export PLUGIN="$FORUM_BUILD/client/client-plugin.wasm"
+node --require "$PSIBASE/.pnp.cjs" tools/device/run.mts
+```
