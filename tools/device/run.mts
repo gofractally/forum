@@ -17,7 +17,7 @@ const playwright = createRequire(resolve(parameter("PLAYWRIGHT_CORE"), "package.
 const { build } = createRequire(load.resolve("vite"))("esbuild");
 const { outputFiles } = await build({
     absWorkingDir: ui,
-    entryPoints: [fileURLToPath(new URL("fixture.ts", import.meta.url))],
+    entryPoints: [fileURLToPath(new URL("fixture.mts", import.meta.url))],
     alias: {
         "@supervisor": resolve(ui, "src"),
         "@common": resolve(ui, "../../CommonApi/common/packages/common-lib/src"),
