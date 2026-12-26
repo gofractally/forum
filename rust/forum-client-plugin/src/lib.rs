@@ -211,6 +211,33 @@ async fn with_marks(user: &str, community: u32, topics: &mut [&mut api::Topic]) 
     Ok(())
 }
 
+/// Another tab may advance the same mark between get and put. Only publish a
+/// change after a successful conditional write, and never lower a newer mark.
+async fn advance<R: pcp::Row>(next: R, position: fn(&R) -> u32) -> Result<bool> {
+    let table = Table::<R>::new();
+    let key = next.key();
+    let mut held = table.get(&key).await?;
+    for _ in 0..4 {
+        if held
+            .as_ref()
+            .is_some_and(|row| position(row) >= position(&next))
+        {
+            return Ok(false);
+        }
+        if table.put_if(&next, held.as_ref()).await? {
+            return Ok(true);
+        }
+        held = table.get(&key).await?;
+    }
+    if held
+        .as_ref()
+        .is_some_and(|row| position(row) >= position(&next))
+    {
+        return Ok(false);
+    }
+    Err(Error::new("The read position kept changing. Try again."))
+}
+
 async fn seen_to(user: &str, community: u32) -> Result<u32> {
     Ok(Table::<Seen>::new()
         .get(&(user.to_string(), community))
@@ -1003,24 +1030,15 @@ impl ApiHandler for Forum {
 
     async fn mark_read(&self, community: u32, topic: u32, post: u16) -> Result<()> {
         let user = me()?;
-        let table = Table::<ReadMark>::new();
-        // A mark only rises.
-        if table
-            .get(&(user.clone(), community, topic))
-            .await?
-            .is_some_and(|held| held.post >= post)
-        {
-            return Ok(());
+        let mark = ReadMark {
+            user,
+            community,
+            topic,
+            post,
+        };
+        if advance(mark, |row| u32::from(row.post)).await? {
+            emit().local_changed(community);
         }
-        table
-            .put(&ReadMark {
-                user,
-                community,
-                topic,
-                post,
-            })
-            .await?;
-        emit().local_changed(community);
         Ok(())
     }
 
@@ -1031,17 +1049,14 @@ impl ApiHandler for Forum {
         let Some(newest) = answers::seqs(&data, community).into_iter().max() else {
             return Ok(());
         };
-        if seen_to(&user, community).await? >= newest {
-            return Ok(());
+        let mark = Seen {
+            user,
+            community,
+            seq: newest,
+        };
+        if newest != 0 && advance(mark, |row| row.seq).await? {
+            emit().local_changed(community);
         }
-        Table::<Seen>::new()
-            .put(&Seen {
-                user,
-                community,
-                seq: newest,
-            })
-            .await?;
-        emit().local_changed(community);
         Ok(())
     }
 
