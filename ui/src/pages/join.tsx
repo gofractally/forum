@@ -28,7 +28,7 @@ export const JoinPage = () => {
             <Card className="mx-auto my-[60px] max-w-[520px] p-7 text-center" data-testid="join">
                 <Glyph of={c} size={64} className="mx-auto mb-3.5" />
                 <h1 className="text-xl font-semibold">{c.name}</h1>
-                <p className="text-muted-foreground my-3">{c.description}</p>
+                <p data-civility={c.description ? "community" : undefined} className="text-muted-foreground my-3">{c.description}</p>
                 <p className="text-muted-foreground my-3 tabular-nums">{count(c.members)} members</p>
                 {user === undefined ? null : here.isMember ? (
                     <>

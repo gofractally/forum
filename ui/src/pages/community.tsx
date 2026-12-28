@@ -42,7 +42,7 @@ const TopicRow = ({ topic: t, base, category, signedIn }: { topic: Topic; base: 
                 <Link to={`${base}/t/${t.id}`}>
                     {t.pinned && <Pin className="text-muted-foreground mr-1 inline size-4 align-[-2px]" aria-label="Pinned" />}
                     {t.closed && <Lock className="text-muted-foreground mr-1 inline size-4 align-[-2px]" aria-label="Closed" />}
-                    <span className="hover:text-link text-[15.5px] font-medium max-md:text-[17px]">{t.title}</span>
+                    <span data-civility="title" data-civ-author={t.author.account} className="hover:text-link text-[15.5px] font-medium max-md:text-[17px]">{t.title}</span>
                 </Link>
                 {t.unlisted && (
                     <Pill tone="warn" className="ml-1.5">
@@ -189,7 +189,7 @@ export const CommunityPage = () => {
             {shownCategory && (
                 <div className="mb-3 border-l-4 pl-3" style={{ borderLeftColor: `hsl(${shownCategory.hue} 60% 50%)` }}>
                     <h1 className="text-xl font-semibold">{shownCategory.name}</h1>
-                    <div className="text-muted-foreground">{shownCategory.description}</div>
+                    <div data-civility={shownCategory.description ? "category" : undefined} className="text-muted-foreground">{shownCategory.description}</div>
                 </div>
             )}
             <div className="mb-2.5 flex flex-wrap items-center gap-0.5">
@@ -233,14 +233,14 @@ export const CommunityPage = () => {
                                                 staff start topics
                                             </Pill>
                                         )}
-                                        <div className="text-muted-foreground text-[13px]">{c.description}</div>
+                                        <div data-civility={c.description ? "category" : undefined} className="text-muted-foreground text-[13px]">{c.description}</div>
                                     </Td>
                                     <Td className="text-center tabular-nums">{count(c.topics)}</Td>
                                     <Td>
                                         {latest ? (
                                             <>
                                                 <Link to={`${base}/t/${latest.id}`} className="hover:text-link">
-                                                    {latest.title}
+                                                    <span data-civility="title" data-civ-author={latest.author.account}>{latest.title}</span>
                                                 </Link>{" "}
                                                 <span className="text-muted-foreground">· {ago(latest.bumped)}</span>
                                             </>

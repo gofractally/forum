@@ -37,7 +37,7 @@ const Picture = ({ account, size }: { account: string; size: number }) => {
                 height={size}
                 referrerPolicy="no-referrer"
                 onError={() => setBroken(true)}
-                className="block shrink-0 rounded-full border object-cover"
+                className="forum-avatar block shrink-0 rounded-full border object-cover"
                 style={{ width: size, height: size }}
             />
         );
@@ -68,7 +68,7 @@ const CardBody = ({ account }: { account: string }) => {
             <div className="flex items-start gap-2.5">
                 <Picture account={account} size={56} />
                 <div className="min-w-0">
-                    {person?.display_name && <div className="text-base font-semibold">{person.display_name}</div>}
+                    {person?.display_name && <div data-civility="profile" data-civ-author={account} className="text-base font-semibold">{person.display_name}</div>}
                     <Account name={account} />{" "}
                     {member && member.role !== 255 && (
                         <Pill tone={member.role ? "staff" : undefined}>{ROLE_NAME[member.role] ?? "member"}</Pill>
@@ -76,7 +76,7 @@ const CardBody = ({ account }: { account: string }) => {
                     {member?.role === 255 && <Pill>left</Pill>}
                 </div>
             </div>
-            <p className="mt-2.5">{person?.bio ? person.bio : <span className="text-muted-foreground">No profile yet.</span>}</p>
+            <p className="mt-2.5">{person?.bio ? <span data-civility="profile" data-civ-author={account}>{person.bio}</span> : <span className="text-muted-foreground">No profile yet.</span>}</p>
             <div className="text-muted-foreground mt-1 text-[11.5px]">Name, picture and bio come from the Profiles app.</div>
             {member && here && (
                 <>
@@ -132,7 +132,7 @@ export const Who = ({ account, card = true }: { account: string; card?: boolean 
     const person = usePerson(account);
     const inner = (
         <>
-            {person?.display_name && <b className="font-semibold">{person.display_name}</b>}
+            {person?.display_name && <b data-civility="profile" data-civ-author={account} className="font-semibold">{person.display_name}</b>}
             <Account name={account} />
         </>
     );

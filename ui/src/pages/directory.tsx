@@ -20,7 +20,7 @@ const CommunityCard = ({ community: c, mine }: { community: Community; mine?: Me
                     <span className="text-muted-foreground font-mono text-xs">/c/{c.slug}</span>
                 </div>
             </div>
-            <p className="text-muted-foreground flex-1 text-[13px]">{c.description}</p>
+            <p data-civility={c.description ? "community" : undefined} className="text-muted-foreground flex-1 text-[13px]">{c.description}</p>
             <div className="flex flex-wrap items-center gap-1.5">
                 <Pill>
                     {c.members_only ? <Lock /> : <Globe />}

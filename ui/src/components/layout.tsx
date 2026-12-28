@@ -59,7 +59,7 @@ const Notices = ({ of, close }: { of: Membership; close: () => void }) => {
                 >
                     <Avatar account={n.actor.account} size={26} card={false} />
                     <span className="min-w-0">
-                        <Account name={n.actor.account} /> {SAID[n.kind] ?? "did something in"} <b>{n.title}</b>
+                        <Account name={n.actor.account} /> {SAID[n.kind] ?? "did something in"} <b data-civility="title">{n.title}</b>
                         <br />
                         <span className="text-muted-foreground text-xs">
                             {ago(n.time)}

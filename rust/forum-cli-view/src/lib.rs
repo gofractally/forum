@@ -112,6 +112,8 @@ fn plugin() -> api::api::Proxy<Remote> {
     api::api::Proxy(Remote::to(host::service()))
 }
 
+mod civility_term;
+
 fn redraw() {
     with(|w| {
         if let Some(mut screen) = w.screen.take() {
@@ -1151,6 +1153,10 @@ impl ViewHandler for View {
     }
 
     async fn key(&self, key: Key) -> Result<()> {
+        if civility_term::key(&key.code) {
+            redraw();
+            return Ok(());
+        }
         let code = key.code.as_str();
         if with(|w| w.help) {
             with(|w| match code {

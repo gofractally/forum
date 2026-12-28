@@ -18,9 +18,13 @@ entry = "ui/src/main.tsx"
 single-page = true
 
 [pages.policy]
-img-src = "'self' data: branding.{{root}}"
-connect-src = "'self' profiles.{{root}} tokens.{{root}}"
+script-src = "'self' 'wasm-unsafe-eval'"
+worker-src = "'self'"
+img-src = "'self' data: branding.{{root}} blob:"
+connect-src = "'self' profiles.{{root}} tokens.{{root}} blob: data:"
 frame-src = "supervisor.{{root}}"
 
 [dependencies]
 "profiles" = "Show community members’ chosen names and pictures."
+"civility" = "Apply personal text filters to posts and replies, and open report drafts."
+"veil" = "Check images on this device as they appear in Forum."

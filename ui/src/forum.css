@@ -2577,3 +2577,8 @@ input[data-form-type="other"]::-webkit-credentials-auto-fill-button, input[data-
     }
   }
 }
+
+/* Keep the space for each profile picture while Veil checks its pixels. */
+img.forum-avatar:not([data-veil-status="pass"]) {
+  visibility: hidden;
+}

@@ -21,6 +21,7 @@ import { type Here, useHere } from "../hooks/use-community";
 import { type Reader, first, seekNear, useConnection } from "../hooks/use-connection";
 import { useCommand, useForum, useRead, useVersion } from "../hooks/use-forum";
 import { ROLE_NAME, ago, count, day } from "../lib/format";
+import { reportPath } from "../lib/moderation";
 import { postLink, postPath, postsLink } from "../lib/handed-link";
 import { type Chosen, buttonPlace, chosen, postOfLink, quoteMarkdown, withQuote } from "../lib/quote";
 import { type Drawn, drawing } from "../lib/rendered";
@@ -182,7 +183,14 @@ const PostItem = ({
                         Hidden from members. Staff and the author still see it.
                     </div>
                 )}
-                <Markdown html={post.html} of={{ number: post.number, author: post.author.account }} />
+                <div
+                    data-civility="post"
+                    data-civ-author={post.author.account}
+                    data-civ-link={reportPath(here, topic, post)}
+                    data-civ-item={mine ? "" : `${community}/${topic.id}/${post.number}/${post.edited}`}
+                >
+                    <Markdown html={post.html} of={{ number: post.number, author: post.author.account }} />
+                </div>
             </>
         );
 
@@ -576,7 +584,9 @@ const Title = ({ topic, here }: { topic: Topic; here: Here }) => {
         <div>
             <h1 className="text-2xl font-semibold leading-tight tracking-tight">
                 {topic.closed && <Lock className="mr-1.5 inline size-5 align-[-2px]" aria-label="Closed" />}
-                {topic.title}
+                <span data-civility="title" data-civ-author={topic.author.account} data-civ-link={reportPath(here, topic)}>
+                    {topic.title}
+                </span>
                 {may && (
                     <button
                         type="button"

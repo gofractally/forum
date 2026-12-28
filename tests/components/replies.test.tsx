@@ -55,6 +55,12 @@ describe("the replies to a post, listed", () => {
         expect(words(markup)).toBe("@bob Yes, &lt;b&gt;so&lt;/b&gt; it is #3 @carol This post was deleted. #5");
         expect(markup).not.toContain("<b>");
         expect(markup).not.toContain("<strong>");
+        const preview = new DOMParser().parseFromString(markup, "text/html");
+        const fields = preview.querySelectorAll('[data-civility="post"]');
+        expect(fields).toHaveLength(1);
+        expect(fields[0].getAttribute("data-civ-author")).toBe("bob");
+        expect(fields[0].textContent).toContain("Yes");
+        expect(preview.querySelector("[data-civ-item], [data-civ-link]")).toBeNull();
     });
 });
 
@@ -66,6 +72,9 @@ describe("the post a reply answers, shown above it", () => {
             </Answered>,
         );
         expect(words(markup)).toBe("@alice #2 the text, drawn");
+        const preview = new DOMParser().parseFromString(markup, "text/html");
+        expect(preview.querySelector('[data-civility="post"][data-civ-author="alice"]')?.textContent).toBe("the text, drawn");
+        expect(preview.querySelector("[data-civ-item], [data-civ-link]")).toBeNull();
     });
     it("a post with no text to show says why, and its text is not drawn", () => {
         const markup = draw(

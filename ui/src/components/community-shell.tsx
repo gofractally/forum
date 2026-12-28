@@ -172,7 +172,7 @@ const Locked = ({ here }: { here: Here }) => {
             <Card className="mx-auto my-[60px] max-w-[520px] p-7 text-center" data-testid="locked">
                 <Glyph of={community} size={64} className="mx-auto mb-3.5" />
                 <h1 className="text-xl font-semibold">{community.name}</h1>
-                <p className="text-muted-foreground my-3">{community.description}</p>
+                <p data-civility={community.description ? "community" : undefined} className="text-muted-foreground my-3">{community.description}</p>
                 <p className="my-3">
                     <Lock className="mr-1 inline size-4 align-[-3px]" />
                     This community is <b>members only</b>. Its topics are shown to members.

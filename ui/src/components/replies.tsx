@@ -97,7 +97,9 @@ export const RepliesList = ({ replies, number }: { replies: readonly Shown[]; nu
         {replies.map((reply) => (
             <li key={reply.number} className="flex min-w-0 items-baseline gap-2">
                 <Account name={reply.author.account} />
-                <span className={cn("min-w-0 flex-1 truncate", gone(reply) && "text-muted-foreground italic")}>{gone(reply) ?? excerpt(reply.text)}</span>
+                <span className={cn("min-w-0 flex-1 truncate", gone(reply) && "text-muted-foreground italic")}>
+                    {gone(reply) ?? <span data-civility="post" data-civ-author={reply.author.account}>{excerpt(reply.text)}</span>}
+                </span>
                 <span className="text-muted-foreground text-[12.5px]">{number(reply)}</span>
             </li>
         ))}
@@ -113,7 +115,11 @@ export const Answered = ({ post, loading, error, number, children }: { post?: Sh
                     <Account name={post.author.account} />
                     <span className="ml-auto">{number}</span>
                 </div>
-                {gone(post) ? <p className="text-muted-foreground italic">{gone(post)}</p> : children}
+                {gone(post) ? (
+                    <p className="text-muted-foreground italic">{gone(post)}</p>
+                ) : (
+                    <div data-civility="post" data-civ-author={post.author.account}>{children}</div>
+                )}
             </>
         ) : loading ? (
             <p className="text-muted-foreground">Loading…</p>

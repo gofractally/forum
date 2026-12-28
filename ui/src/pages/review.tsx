@@ -29,7 +29,7 @@ const Flagged = ({ flag, here }: { flag: Flag; here: Here }) => {
                 <span className="text-muted-foreground">
                     flagged by <Account name={flag.reporter.account} /> · {ago(flag.time)} ago · post {flag.post} of{" "}
                     <Link to={to} className="underline">
-                        {flag.title}
+                        <span data-civility="title">{flag.title}</span>
                     </Link>
                 </span>
             </div>

@@ -312,7 +312,7 @@ fn community_head(out: &mut Out, w: &Forum, view: &api::CommunityView) {
         Span::styled(format!("   /{}", clean(&c.slug)), DIM),
     ]));
     if !c.description.is_empty() {
-        out.written(&c.description, 2);
+        out.written(&crate::civility_term::text(&c.description, "", "community", ""), 2);
     }
     if !view.readable {
         // A community for its members, seen from outside: what it is, how
@@ -348,7 +348,7 @@ fn community_head(out: &mut Out, w: &Forum, view: &api::CommunityView) {
             let about = if cat.description.is_empty() {
                 String::new()
             } else {
-                format!(" — {}", clean(&cat.description))
+                format!(" — {}", clean(&crate::civility_term::text(&cat.description, "", "category", "")))
             };
             out.head(format!(
                 "    {:>2}  {} ({}){staff}{about}",
@@ -364,7 +364,7 @@ fn community_head(out: &mut Out, w: &Forum, view: &api::CommunityView) {
             out.head(format!(
                 "    #{}  {}{}",
                 topic.id,
-                clean(&topic.title),
+                clean(&crate::civility_term::text(&topic.title, &topic.author.account, "title", "")),
                 marks(topic)
             ));
         }
@@ -386,7 +386,7 @@ fn post_rows(out: &mut Out, w: &Forum, i: usize, post: &api::Post) {
     ];
     // A display name is the account's own claim: beside the name, never as one.
     if let Some(display) = w.names.get(&post.author.account).filter(|d| !d.is_empty()) {
-        head.push(Span::styled(format!(" ({})", clean(display)), DIM));
+        head.push(Span::styled(format!(" ({})", clean(&crate::civility_term::text(display, &post.author.account, "profile", ""))), DIM));
     }
     let mut facts = format!(" · {}", ago(post.time));
     if post.reply_to != 0 {
@@ -422,7 +422,12 @@ fn post_rows(out: &mut Out, w: &Forum, i: usize, post: &api::Post) {
     match gone {
         Some(why) => out.row(i, vec![Span::styled(format!("  {why}"), DIM)]),
         None => {
-            for line in wrap(&post.text, out.width.saturating_sub(4)) {
+            let item = match (&w.here, &w.topic) {
+                (Some(h), Some(t)) => format!("{}/{}/{}/{}", h.community.id, t.id, post.number, post.edited),
+                _ => String::new(),
+            };
+            let body = crate::civility_term::text(&post.text, &post.author.account, "post", &item);
+            for line in wrap(&body, out.width.saturating_sub(4)) {
                 let mut spans = vec![raw("  ")];
                 spans.extend(said(&line, &post.mentions));
                 out.row(i, spans);
@@ -450,7 +455,7 @@ fn note(n: &api::Notification) -> Vec<Span<'static>> {
         mark,
         member(&n.actor),
         raw(did),
-        raw(format!("“{}” #{}", clean(&n.title), n.post)),
+        raw(format!("“{}” #{}", clean(&crate::civility_term::text(&n.title, "", "title", "")), n.post)),
         Span::styled(format!(" · topic {} · {}", n.topic, ago(n.time)), DIM),
     ]
 }
@@ -511,7 +516,7 @@ fn row(out: &mut Out, w: &Forum, i: usize, row: &Row) {
             );
             out.row(i, vec![Span::styled(facts, DIM)]);
             if !c.description.is_empty() {
-                let about: String = clean(&c.description)
+                let about: String = clean(&crate::civility_term::text(&c.description, "", "community", ""))
                     .chars()
                     .take(out.width.saturating_sub(5))
                     .collect();
@@ -546,7 +551,7 @@ fn row(out: &mut Out, w: &Forum, i: usize, row: &Row) {
                 i,
                 vec![
                     Span::styled(format!("#{} ", t.id), DIM),
-                    Span::styled(clean(&t.title), BOLD),
+                    Span::styled(clean(&crate::civility_term::text(&t.title, &t.author.account, "title", "")), BOLD),
                     raw(marks(t)),
                 ],
             );
@@ -610,7 +615,7 @@ fn row(out: &mut Out, w: &Forum, i: usize, row: &Row) {
         Row::PostRef(r) => out.row(
             i,
             vec![
-                raw(format!("“{}” #{}", clean(&r.title), r.post)),
+                raw(format!("“{}” #{}", clean(&crate::civility_term::text(&r.title, "", "title", "")), r.post)),
                 Span::styled(format!(" · topic {} · {}", r.topic, ago(r.time)), DIM),
             ],
         ),
@@ -625,7 +630,7 @@ fn row(out: &mut Out, w: &Forum, i: usize, row: &Row) {
             let mut spans = vec![
                 raw(format!(
                     "“{}” #{} flagged as {reason} by ",
-                    clean(&f.title),
+                    clean(&crate::civility_term::text(&f.title, "", "title", "")),
                     f.post
                 )),
                 member(&f.reporter),
@@ -670,7 +675,7 @@ fn head(out: &mut Out, w: &Forum) -> &'static str {
             match &w.topic {
                 Some(t) => {
                     out.head(Line::from(vec![
-                        Span::styled(clean(&t.title), HEAD),
+                        Span::styled(clean(&crate::civility_term::text(&t.title, &t.author.account, "title", "")), HEAD),
                         raw(marks(t)),
                     ]));
                     let category = category_name(w, t.category);
@@ -719,11 +724,11 @@ fn head(out: &mut Out, w: &Forum) -> &'static str {
                 Some((m, person)) => {
                     let mut line = vec![account(&m.account)];
                     if !person.display_name.is_empty() {
-                        line.push(raw(format!("   {}", clean(&person.display_name))));
+                        line.push(raw(format!("   {}", clean(&crate::civility_term::text(&person.display_name, &m.account, "profile", "")))));
                     }
                     out.head(Line::from(line));
                     if !person.bio.is_empty() {
-                        out.written(&person.bio, 2);
+                        out.written(&crate::civility_term::text(&person.bio, &m.account, "profile", ""), 2);
                     }
                     out.dim(format!(
                         "  {name} · member #{} · {} · {} · {} · {} received",
@@ -776,6 +781,7 @@ pub fn forum(frame: &mut ratatui::Frame, w: &mut Forum) {
         out.title("Forum: the keys, and the commands of the command line (:)");
         out.head("  ↑↓ a row · Enter open it · Esc back · m more · 1 directory · 2 yours · n notifications · q leave");
         out.head("  In a topic: l like or take back · r reply · e earlier posts · G the latest");
+        out.head("  Civility: F7 check again · F8 toggle optional or unchecked text");
         for line in HELP {
             out.head(*line);
         }

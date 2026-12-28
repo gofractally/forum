@@ -30,7 +30,7 @@ export const AboutPage = () => {
                     </span>
                 </div>
             </div>
-            <p className="my-3.5 text-[15px]">{c.description}</p>
+            <p data-civility={c.description ? "community" : undefined} className="my-3.5 text-[15px]">{c.description}</p>
             <div className="flex flex-wrap items-center gap-2.5">
                 <Pill>
                     {c.members_only ? <Lock /> : <Globe />}

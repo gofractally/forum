@@ -1093,6 +1093,7 @@ impl ApiHandler for Forum {
         members_invite: bool,
     ) -> Result<String> {
         me()?;
+        civility::before("community", &format!("{}\n{}", meta.name, meta.description)).await?;
         // `createCommunity(slug, flags, hue, glyph, name, description)`
         let flags = policy_flags(members_only, invite_only, members_invite);
         let id = act(
@@ -1136,6 +1137,7 @@ impl ApiHandler for Forum {
 
     async fn set_meta(&self, community: u32, meta: api::Meta) -> Result<String> {
         me()?;
+        civility::before("community", &format!("{}\n{}", meta.name, meta.description)).await?;
         // `setMeta(community, hue, glyph, name, description)`
         let id = act(
             "setMeta",
@@ -1156,6 +1158,7 @@ impl ApiHandler for Forum {
         staff_only: bool,
     ) -> Result<String> {
         me()?;
+        civility::before("category", &format!("{name}\n{description}")).await?;
         // `setCategory(community, category, hue, flags, name, description)`
         let flags = if staff_only {
             category_flag::STAFF_ONLY
@@ -1309,6 +1312,7 @@ impl ApiHandler for Forum {
     ) -> Result<String> {
         let user = me()?;
         let body = stored(&text)?;
+        civility::before("post", &format!("{title}\n{text}")).await?;
         // `newTopic(community, category, title, brotli, textLen, body)`
         let id = act(
             "newTopic",
@@ -1344,6 +1348,7 @@ impl ApiHandler for Forum {
             .map(|name| account(name))
             .collect::<Result<Vec<AccountNumber>>>()?;
         let body = stored(&text)?;
+        civility::before("post", &text).await?;
         // `reply(community, topic, replyTo, mentions, brotli, textLen, body)`
         let id = act(
             "reply",
@@ -1372,6 +1377,7 @@ impl ApiHandler for Forum {
     ) -> Result<String> {
         me()?;
         let body = stored(&text)?;
+        civility::before("post", &text).await?;
         // `editPost(community, topic, post, brotli, textLen, body)`
         let id = act(
             "editPost",
@@ -1397,6 +1403,7 @@ impl ApiHandler for Forum {
         category: u8,
     ) -> Result<String> {
         me()?;
+        civility::before("title", &title).await?;
         let id = act(
             "editTopic",
             psio::to_pssz(&(community, topic, title, category)),
@@ -1466,10 +1473,16 @@ impl ApiHandler for Forum {
     }
 }
 
+mod civility;
+
 psibase_client_plugin::export! {
-    interfaces: [api::api::Tag, api::events::api::Tag],
+    interfaces: [api::api::Tag, api::events::api::Tag, civility::api::Tag, civility::events::api::Tag],
     tables: [ReadMark, Seen, Draft],
     dispatch: |m: psibase_client_plugin::Incoming| async move {
+        if civility::handles(&m.method) {
+            return civility::api_dispatch(&civility::Local, &m.method, &m.body).await;
+        }
+
         api::api_dispatch(&Forum, &m.method, &m.body).await
     },
 }
