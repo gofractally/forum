@@ -12,7 +12,7 @@ import { ReviewPage } from "./pages/review";
 import { SettingsPage } from "./pages/settings";
 import { TopicPage } from "./pages/topic";
 
-export const router = createBrowserRouter([
+export const createRouter = () => createBrowserRouter([
     {
         path: "/",
         element: <Layout />,

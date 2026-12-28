@@ -1,0 +1,23 @@
+[package]
+name = "forum-client-plugin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psio = "*"
+psibase = "*"
+psibase_client_plugin = "*"
+forum-client-api = { path = "../forum-client-api" }
+forum-core = { path = "../forum-core" }
+event_wire = "*"
+profiles-client-api = { path = "../profiles-client-api" }
+brotli = "*"
+serde = "*"
+serde_json = "*"
+pulldown_cmark = "*"
+ammonia = "*"

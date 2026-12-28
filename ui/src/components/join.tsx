@@ -42,17 +42,18 @@ export const DeclineButton = ({ here }: { here: Here }) => {
     );
 };
 
+export const JoinSignIn = ({ needsHome = false }: { needsHome?: boolean }) => (
+    <Banner>
+        <Info />
+        <span>{needsHome ? "Open Forum in Home and sign in to join a community." : "Sign in to join and take part."}</span>
+    </Banner>
+);
+
 /** What a visitor is told at the top of a community they can read. */
 export const JoinBanner = ({ here }: { here: Here }) => {
     const { user } = useForum();
     if (user === undefined) return null;
-    if (!user)
-        return (
-            <Banner>
-                <Info />
-                <span>Sign in to join and take part.</span>
-            </Banner>
-        );
+    if (!user) return <JoinSignIn />;
     if (here.banned)
         return (
             <Banner tone="warn">

@@ -36,3 +36,7 @@ export const ownChrome = (user: string | undefined, ownTab: boolean): OwnChrome 
     if (user) return "menu";
     return ownTab ? "sign-in" : "none";
 };
+
+/** An inline document has no application URL, history, or Home sign-in. */
+export const isInlineDocument = (location: Pick<Location, "protocol" | "pathname">): boolean =>
+    location.protocol === "about:" && location.pathname === "srcdoc";

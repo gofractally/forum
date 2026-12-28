@@ -1,0 +1,26 @@
+account = "forum"
+
+[service]
+source = "rust/forum"
+
+[query]
+source = "rust/r-forum"
+
+[plugin]
+source = "rust/forum-client-plugin"
+
+[cli]
+source = "rust/forum-cli-view"
+
+[pages]
+source = "site"
+entry = "ui/src/main.tsx"
+single-page = true
+
+[pages.policy]
+img-src = "'self' data: branding.{{root}}"
+connect-src = "'self' profiles.{{root}} tokens.{{root}}"
+frame-src = "supervisor.{{root}}"
+
+[dependencies]
+"profiles" = "Show community members’ chosen names and pictures."

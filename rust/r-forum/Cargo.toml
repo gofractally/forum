@@ -1,0 +1,19 @@
+[package]
+name = "r-forum"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psio = "*"
+psibase = "*"
+psibase_service = "*"
+serde = "*"
+serde_json = "*"
+forum = { path = "../forum" }
+forum-core = { path = "../forum-core" }
+psibase_user_workspace_hack = "*"
