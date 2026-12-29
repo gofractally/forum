@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "interfaces": {
+    "transact": {
+      "sha256": "6bd0db7c03f7c0dd5220d5905b573d00117c7cc2eb6150e7a5b6fcef6e67e387",
+      "methods": [
+        "currentBlock"
+      ]
+    }
+  },
+  "libraries": {}
+}

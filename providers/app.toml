@@ -1,0 +1,7 @@
+account = "forum"
+
+[dependencies]
+"transact" = "Use the current block time for community actions."
+
+[pages]
+source = "docs"

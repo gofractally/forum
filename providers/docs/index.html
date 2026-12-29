@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forum provider requirements</title>
+<h1>Forum provider requirements</h1>
+<p>Before installing Forum, run <code>psidk deps check providers --source /path/to/network/schemas</code>
+from the Forum checkout. This checks the target network's Transact service for
+<code>currentBlock</code>. Forum reads the time directly from the block header.
+The SDK preview predates the change to producer authorization in that header.</p>
+</html>

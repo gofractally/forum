@@ -18,12 +18,6 @@
       "methods": [
         "getProfile"
       ]
-    },
-    "transact": {
-      "sha256": "c35085e6ee7d83fd679c0aa114600167b65e1fe4f83f2f93b755e7e1987a9747",
-      "methods": [
-        "currentBlock"
-      ]
     }
   },
   "libraries": {}

@@ -11,6 +11,17 @@ Build the community service and client with the pinned Markdown parser and sanit
 3. Review the pinned service interfaces in **Dependencies**. Build the web view and the Rust targets in [app.toml](app.toml) together. A successful build includes the service schemas, documentation, source snapshot and module digests.
 4. Use a disposable development chain for integration tests. Review @forum and all its companion accounts in [network.json](network.json) before approving installation.
 
+## Check the target network
+
+Set `NETWORK_SCHEMAS` to the folder containing the target network's service schemas and run both checks before deployment.
+
+```sh
+psidk deps check . --source "$NETWORK_SCHEMAS"
+psidk deps check providers --source "$NETWORK_SCHEMAS"
+```
+
+The base SDK checks Accounts, HTTP and Profiles. The separate [provider lock](providers/dependencies.lock) checks the target Transact service's `currentBlock` response. Its producer authorization field changed after the SDK snapshot. Forum reads only the block's time with the same PSSZ accessor as Chat. Deploy the Forum build, keeping the provider check with the sources.
+
 ## Personal moderation in Home
 
 Install Civility and Veil with the matching Common API and Supervisor. Forum needs the network’s same-origin `/common/civility.js`, `/common/civility.css`, `/common/common-lib.js`, `/common/veil.js` and Veil worker and model assets. The SDK builds without these runtime files.
