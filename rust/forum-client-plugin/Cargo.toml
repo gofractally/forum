@@ -9,13 +9,14 @@ path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+civility-client = { path = "../../libraries/civility-client" }
 psio = "*"
 psibase = "*"
 psibase_client_plugin = "*"
 forum-client-api = { path = "../forum-client-api" }
 forum-core = { path = "../forum-core" }
 event_wire = "*"
-profiles-client-api = { path = "../profiles-client-api" }
+profiles-client-api = { path = "../../libraries/profiles-client-api" }
 brotli = "*"
 serde = "*"
 serde_json = "*"

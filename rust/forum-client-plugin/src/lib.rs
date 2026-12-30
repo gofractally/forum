@@ -1473,7 +1473,7 @@ impl ApiHandler for Forum {
     }
 }
 
-mod civility;
+use civility_client as civility;
 
 psibase_client_plugin::export! {
     interfaces: [api::api::Tag, api::events::api::Tag, civility::api::Tag, civility::events::api::Tag],

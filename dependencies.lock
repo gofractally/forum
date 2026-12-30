@@ -45,6 +45,54 @@
       "locations": [
         "https://github.com/gofractally/profiles/tree/da476007018656f2cd9b23a6a9cd482fe90e4310/deps/profiles"
       ]
+    },
+    "libraries/civility-client": {
+      "publisher": "civility",
+      "handle": "bafybeial5o2hfj5yrhgop5qavi2kpeheqtlqx4oehslcqyuwjbyjvtk7aa",
+      "revision": "9d3ef25a2ad05870cb43de7a5efce2ca39b8e500",
+      "locations": [
+        "https://github.com/gofractally/civility/tree/9d3ef25a2ad05870cb43de7a5efce2ca39b8e500/libraries/civility-client"
+      ]
+    },
+    "libraries/civility-term": {
+      "publisher": "civility",
+      "handle": "bafybeid77jxroo6xnvtvntrmvpssyyou5x2oaggego63hjdak52u7qekoy",
+      "revision": "9d3ef25a2ad05870cb43de7a5efce2ca39b8e500",
+      "locations": [
+        "https://github.com/gofractally/civility/tree/9d3ef25a2ad05870cb43de7a5efce2ca39b8e500/libraries/civility-term"
+      ]
+    },
+    "libraries/profiles-client-api": {
+      "publisher": "profiles",
+      "handle": "bafybeibvw7gcltezxgmsleszonilj6gi35yoeey4fdrny3aea5psppaptq",
+      "revision": "50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a",
+      "locations": [
+        "https://github.com/gofractally/profiles/tree/50c891eaa168a4ee1a57e1cc3625ec9bab7f3d3a/libraries/profiles-client-api"
+      ]
+    },
+    "ui/common": {
+      "publisher": "contacts",
+      "handle": "bafybeign5toxd2c5mk7qrvbclh6axmqgdrb6i6rogumgimexgl6woorcr4",
+      "revision": "2dade77bed2eb853f998d1762c42690f68fa84c2",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/2dade77bed2eb853f998d1762c42690f68fa84c2/ui/common"
+      ]
+    },
+    "ui/vendor": {
+      "publisher": "forum",
+      "handle": "bafybeihiqau3t6a2ziswm7nqboma3vef5zzeqwgj5n7eg52bgd7k6473dq",
+      "revision": "08a0d116a98d8577b8c317c565c516695a219c88",
+      "locations": [
+        "https://github.com/gofractally/forum/tree/08a0d116a98d8577b8c317c565c516695a219c88/ui/vendor"
+      ]
+    },
+    "tests/vendor": {
+      "publisher": "tokens",
+      "handle": "bafybeiexk2t6x2oc2xzerr425uylheckgtkoltkr3ajpjqoiz3fqemvpee",
+      "revision": "e07b10f60b2920f26b33dd21829b3882af22c1f8",
+      "locations": [
+        "https://github.com/gofractally/tokens/tree/e07b10f60b2920f26b33dd21829b3882af22c1f8/tests/vendor"
+      ]
     }
   }
 }
