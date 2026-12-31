@@ -35,8 +35,8 @@ use forum_core::events as wire;
 use forum_core::rows::{category_flag, policy, standing, topic_flag};
 use psibase::AccountNumber;
 use psibase_client_plugin::{
-    self as pcp, envelope, host, kind, table, Connection, Error, Notify, Page, Remote, Result,
-    Table,
+    self as pcp, envelope, host, kind, method, table, Connection, Error, MethodNumber, Notify, Page,
+    Remote, Result, Table,
 };
 use psio::{JsonText, PsszPack, PsszUnpack, ToPsszSchema};
 use serde_json::Value;
@@ -318,10 +318,10 @@ fn profiles_answered(ok: bool) {
 // Commands
 
 /// One transaction of one action of the service. Its id.
-async fn act(method: &str, data: Vec<u8>) -> Result<String> {
+async fn act(method: MethodNumber, data: Vec<u8>) -> Result<String> {
     let mut transaction = host::transaction();
     transaction.add(method, data);
-    Ok(transaction.submit().await?.id)
+    Ok(transaction.submit().await?.id.map(psio::to_hex_lower).unwrap_or_default())
 }
 
 /// The body a transaction carries for `text`; refused here, before any
@@ -1097,7 +1097,7 @@ impl ApiHandler for Forum {
         // `createCommunity(slug, flags, hue, glyph, name, description)`
         let flags = policy_flags(members_only, invite_only, members_invite);
         let id = act(
-            "createCommunity",
+            method!("createCommunity"),
             psio::to_pssz(&(
                 slug,
                 flags,
@@ -1124,7 +1124,7 @@ impl ApiHandler for Forum {
         me()?;
         // `setPolicy(community, flags)`
         let id = act(
-            "setPolicy",
+            method!("setPolicy"),
             psio::to_pssz(&(
                 community,
                 policy_flags(members_only, invite_only, members_invite),
@@ -1140,7 +1140,7 @@ impl ApiHandler for Forum {
         civility::before("community", &format!("{}\n{}", meta.name, meta.description)).await?;
         // `setMeta(community, hue, glyph, name, description)`
         let id = act(
-            "setMeta",
+            method!("setMeta"),
             psio::to_pssz(&(community, meta.hue, meta.glyph, meta.name, meta.description)),
         )
         .await?;
@@ -1166,7 +1166,7 @@ impl ApiHandler for Forum {
             0
         };
         let id = act(
-            "setCategory",
+            method!("setCategory"),
             psio::to_pssz(&(community, category, hue, flags, name, description)),
         )
         .await?;
@@ -1176,7 +1176,7 @@ impl ApiHandler for Forum {
 
     async fn remove_category(&self, community: u32, category: u8) -> Result<String> {
         me()?;
-        let id = act("removeCategory", psio::to_pssz(&(community, category))).await?;
+        let id = act(method!("removeCategory"), psio::to_pssz(&(community, category))).await?;
         emit().settings_changed(community);
         Ok(id)
     }
@@ -1184,7 +1184,7 @@ impl ApiHandler for Forum {
     async fn transfer_ownership(&self, community: u32, to: String) -> Result<String> {
         me()?;
         let id = act(
-            "transferOwnership",
+            method!("transferOwnership"),
             psio::to_pssz(&(community, account(&to)?)),
         )
         .await?;
@@ -1195,7 +1195,7 @@ impl ApiHandler for Forum {
 
     async fn join(&self, community: u32) -> Result<String> {
         me()?;
-        let id = act("join", psio::to_pssz(&(community,))).await?;
+        let id = act(method!("join"), psio::to_pssz(&(community,))).await?;
         emit().membership_changed(community);
         emit().changed(community, 0);
         Ok(id)
@@ -1203,7 +1203,7 @@ impl ApiHandler for Forum {
 
     async fn leave(&self, community: u32) -> Result<String> {
         me()?;
-        let id = act("leave", psio::to_pssz(&(community,))).await?;
+        let id = act(method!("leave"), psio::to_pssz(&(community,))).await?;
         emit().membership_changed(community);
         emit().changed(community, 0);
         Ok(id)
@@ -1212,7 +1212,7 @@ impl ApiHandler for Forum {
     async fn invite(&self, community: u32, account: String) -> Result<String> {
         me()?;
         act(
-            "invite",
+            method!("invite"),
             psio::to_pssz(&(community, self::account(&account)?)),
         )
         .await
@@ -1220,7 +1220,7 @@ impl ApiHandler for Forum {
 
     async fn accept_invite(&self, community: u32) -> Result<String> {
         me()?;
-        let id = act("acceptInvite", psio::to_pssz(&(community,))).await?;
+        let id = act(method!("acceptInvite"), psio::to_pssz(&(community,))).await?;
         emit().membership_changed(community);
         emit().changed(community, 0);
         Ok(id)
@@ -1228,7 +1228,7 @@ impl ApiHandler for Forum {
 
     async fn decline_invite(&self, community: u32) -> Result<String> {
         me()?;
-        let id = act("declineInvite", psio::to_pssz(&(community,))).await?;
+        let id = act(method!("declineInvite"), psio::to_pssz(&(community,))).await?;
         emit().membership_changed(community);
         Ok(id)
     }
@@ -1241,7 +1241,7 @@ impl ApiHandler for Forum {
         let secret = random_secret()?;
         let expires = body::days_from(now_seconds(), days);
         act(
-            "createInviteLink",
+            method!("createInviteLink"),
             psio::to_pssz(&(community, body::secret_hash(&secret), uses, expires)),
         )
         .await?;
@@ -1252,7 +1252,7 @@ impl ApiHandler for Forum {
         me()?;
         let secret = body::secret_of(&secret).map_err(Error::new)?;
         // `joinWithLink(community, secret)`
-        let id = act("joinWithLink", psio::to_pssz(&(community, secret))).await?;
+        let id = act(method!("joinWithLink"), psio::to_pssz(&(community, secret))).await?;
         emit().membership_changed(community);
         emit().changed(community, 0);
         Ok(id)
@@ -1261,7 +1261,7 @@ impl ApiHandler for Forum {
     async fn set_role(&self, community: u32, account: String, role: u8) -> Result<String> {
         me()?;
         let id = act(
-            "setRole",
+            method!("setRole"),
             psio::to_pssz(&(community, self::account(&account)?, role)),
         )
         .await?;
@@ -1277,7 +1277,7 @@ impl ApiHandler for Forum {
             days => body::days_from(now_seconds(), days),
         };
         let id = act(
-            "silence",
+            method!("silence"),
             psio::to_pssz(&(community, self::account(&account)?, until)),
         )
         .await?;
@@ -1287,7 +1287,7 @@ impl ApiHandler for Forum {
 
     async fn ban(&self, community: u32, account: String) -> Result<String> {
         me()?;
-        let id = act("ban", psio::to_pssz(&(community, self::account(&account)?))).await?;
+        let id = act(method!("ban"), psio::to_pssz(&(community, self::account(&account)?))).await?;
         emit().changed(community, 0);
         Ok(id)
     }
@@ -1295,7 +1295,7 @@ impl ApiHandler for Forum {
     async fn unban(&self, community: u32, account: String) -> Result<String> {
         me()?;
         let id = act(
-            "unban",
+            method!("unban"),
             psio::to_pssz(&(community, self::account(&account)?)),
         )
         .await?;
@@ -1315,7 +1315,7 @@ impl ApiHandler for Forum {
         civility::before("post", &format!("{title}\n{text}")).await?;
         // `newTopic(community, category, title, brotli, textLen, body)`
         let id = act(
-            "newTopic",
+            method!("newTopic"),
             psio::to_pssz(&(
                 community,
                 category,
@@ -1351,7 +1351,7 @@ impl ApiHandler for Forum {
         civility::before("post", &text).await?;
         // `reply(community, topic, replyTo, mentions, brotli, textLen, body)`
         let id = act(
-            "reply",
+            method!("reply"),
             psio::to_pssz(&(
                 community,
                 topic,
@@ -1380,7 +1380,7 @@ impl ApiHandler for Forum {
         civility::before("post", &text).await?;
         // `editPost(community, topic, post, brotli, textLen, body)`
         let id = act(
-            "editPost",
+            method!("editPost"),
             psio::to_pssz(&(
                 community,
                 topic,
@@ -1405,7 +1405,7 @@ impl ApiHandler for Forum {
         me()?;
         civility::before("title", &title).await?;
         let id = act(
-            "editTopic",
+            method!("editTopic"),
             psio::to_pssz(&(community, topic, title, category)),
         )
         .await?;
@@ -1415,21 +1415,21 @@ impl ApiHandler for Forum {
 
     async fn delete_post(&self, community: u32, topic: u32, post: u16) -> Result<String> {
         me()?;
-        let id = act("deletePost", psio::to_pssz(&(community, topic, post))).await?;
+        let id = act(method!("deletePost"), psio::to_pssz(&(community, topic, post))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
 
     async fn like(&self, community: u32, topic: u32, post: u16, on: bool) -> Result<String> {
         me()?;
-        let id = act("like", psio::to_pssz(&(community, topic, post, on))).await?;
+        let id = act(method!("like"), psio::to_pssz(&(community, topic, post, on))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
 
     async fn flag(&self, community: u32, topic: u32, post: u16, reason: u8) -> Result<String> {
         me()?;
-        let id = act("flag", psio::to_pssz(&(community, topic, post, reason))).await?;
+        let id = act(method!("flag"), psio::to_pssz(&(community, topic, post, reason))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
@@ -1447,7 +1447,7 @@ impl ApiHandler for Forum {
         let flags = (if pinned { topic_flag::PINNED } else { 0 })
             | (if closed { topic_flag::CLOSED } else { 0 })
             | (if unlisted { topic_flag::UNLISTED } else { 0 });
-        let id = act("setTopicFlags", psio::to_pssz(&(community, topic, flags))).await?;
+        let id = act(method!("setTopicFlags"), psio::to_pssz(&(community, topic, flags))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
@@ -1460,14 +1460,14 @@ impl ApiHandler for Forum {
         hidden: bool,
     ) -> Result<String> {
         me()?;
-        let id = act("hidePost", psio::to_pssz(&(community, topic, post, hidden))).await?;
+        let id = act(method!("hidePost"), psio::to_pssz(&(community, topic, post, hidden))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
 
     async fn resolve_flags(&self, community: u32, topic: u32, post: u16) -> Result<String> {
         me()?;
-        let id = act("resolveFlags", psio::to_pssz(&(community, topic, post))).await?;
+        let id = act(method!("resolveFlags"), psio::to_pssz(&(community, topic, post))).await?;
         emit().changed(community, topic);
         Ok(id)
     }
